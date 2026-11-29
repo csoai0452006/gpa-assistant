@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GPA Assistant – Máy tính điểm GPA cho sinh viên</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#eef1ec; --surface:#ffffff; --ink:#18241f; --muted:#5c6b64; --line:#d5dcd6;
+  --accent:#1f4fd8; --accent-ink:#ffffff; --good:#17794a; --bad:#b3261e; --hero:#18241f; --hero-ink:#f2f5f1;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#101614; --surface:#18211e; --ink:#e8eee9; --muted:#97a79e; --line:#2c3833;
+    --accent:#7d9bff; --accent-ink:#0c1230; --good:#58c98e; --bad:#ff8c84; --hero:#e8eee9; --hero-ink:#101614;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101614; --surface:#18211e; --ink:#e8eee9; --muted:#97a79e; --line:#2c3833;
+  --accent:#7d9bff; --accent-ink:#0c1230; --good:#58c98e; --bad:#ff8c84; --hero:#e8eee9; --hero-ink:#101614;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding:28px 18px 56px}
+h1{font-size:1.15rem;font-weight:700;margin:0 0 18px}
+h2{font-size:1rem;font-weight:700;margin:0 0 12px}
+.hero{background:var(--hero);color:var(--hero-ink);border-radius:18px;padding:26px 26px 22px;display:flex;flex-wrap:wrap;gap:18px 40px;align-items:flex-end;justify-content:space-between}
+.gpa{font-size:clamp(3.6rem,14vw,6rem);font-weight:800;line-height:1;letter-spacing:-.03em}
+.hero small{display:block;opacity:.7;font-size:.85rem;margin-bottom:6px}
+.rank{font-size:1.25rem;font-weight:700}
+.stats{display:flex;gap:26px;flex-wrap:wrap}
+.stats div b{display:block;font-size:1.25rem}
+.stats div span{font-size:.82rem;opacity:.7}
+section{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:12px;align-items:end}
+label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px}
+input,select,button{font:inherit;color:inherit}
+input,select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{cursor:pointer;border:1px solid var(--line);background:transparent;border-radius:9px;padding:10px 14px;font-weight:500}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+button.link{border:none;padding:4px 8px;color:var(--accent)}
+button.danger{color:var(--bad)}
+.msg{min-height:1.4em;margin:10px 0 0;font-size:.88rem;color:var(--bad)}
+.msg.ok{color:var(--good)}
+.table{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:.92rem}
+th{font-weight:500;color:var(--muted);font-size:.82rem}
+td.num,th.num{text-align:right}
+.empty{color:var(--muted);padding:14px 0 4px}
+.sem{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.sem:last-child{border-bottom:none}
+.pred{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+.tip{color:var(--muted);font-size:.82rem;margin:12px 0 0}
+@media (max-width:720px){.grid{grid-template-columns:1fr 1fr}.grid .wide{grid-column:1/-1}.pred{grid-template-columns:1fr 1fr}.pred button{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>GPA Assistant</h1>
+
+  <div class="hero" role="status" aria-live="polite">
+    <div>
+      <small>GPA tích lũy (thang 4)</small>
+      <div class="gpa" id="gpa">0.00</div>
+    </div>
+    <div>
+      <small>Xếp loại</small>
+      <div class="rank" id="rank">Chưa có dữ liệu</div>
+    </div>
+    <div class="stats">
+      <div><b id="nSub">0</b><span>môn học</span></div>
+      <div><b id="nCred">0</b><span>tín chỉ</span></div>
+    </div>
+  </div>
+
+  <section>
+    <h2 id="formTitle">Thêm môn học</h2>
+    <div class="grid">
+      <div class="wide"><label for="name">Tên môn</label><input id="name" placeholder="Ví dụ: Kinh tế vi mô" autocomplete="off"></div>
+      <div><label for="sem">Học kỳ</label><input id="sem" type="number" min="1" max="20" value="1"></div>
+      <div><label for="cred">Tín chỉ</label><input id="cred" type="number" min="1" max="10" value="3"></div>
+      <div><label for="mode">Nhập điểm theo</label>
+        <select id="mode"><option value="10">Thang 10</option><option value="4">Thang 4</option></select></div>
+      <div><label for="score" id="scoreLabel">Điểm (0–10)</label><input id="score" type="number" step="0.1" min="0" max="10" placeholder="8.5"></div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="primary" id="save">Thêm môn</button>
+      <button id="cancel" hidden>Hủy sửa</button>
+    </div>
+    <p class="msg" id="msg"></p>
+    <p class="tip">Thang 10 được quy đổi: từ 8.5 là 4.0 · từ 8.0 là 3.5 · từ 7.0 là 3.0 · từ 6.5 là 2.5 · từ 5.5 là 2.0 · từ 5.0 là 1.5 · từ 4.0 là 1.0. Mỗi trường có thể quy đổi khác nhau, hãy đối chiếu với quy chế của bạn.</p>
+  </section>
+
+  <section>
+    <h2>Danh sách môn học</h2>
+    <div class="table">
+      <table>
+        <thead><tr><th>Môn</th><th class="num">Kỳ</th><th class="num">Tín chỉ</th><th class="num">Điểm 10</th><th class="num">Điểm 4</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty">Chưa có môn nào. Nhập môn đầu tiên ở khung phía trên.</div>
+  </section>
+
+  <section>
+    <h2>GPA theo từng học kỳ</h2>
+    <div id="semList"><div class="empty">Thêm môn học để xem GPA từng kỳ.</div></div>
+  </section>
+
+  <section>
+    <h2>Dự đoán: nếu học thêm một môn</h2>
+    <div class="pred">
+      <div><label for="pCred">Tín chỉ</label><input id="pCred" type="number" min="1" max="10" value="3"></div>
+      <div><label for="pGrade">Điểm thang 4 dự kiến</label><input id="pGrade" type="number" step="0.5" min="0" max="4" value="4"></div>
+      <button id="pBtn">Tính GPA mới</button>
+    </div>
+    <p class="msg ok" id="pOut"></p>
+  </section>
+
+  <section>
+    <h2>Mục tiêu GPA</h2>
+    <div class="pred">
+      <div><label for="gTarget">GPA mục tiêu</label><input id="gTarget" type="number" step="0.05" min="0" max="4" value="3.2"></div>
+      <div><label for="gCred">Tín chỉ sắp học</label><input id="gCred" type="number" min="1" max="60" value="15"></div>
+      <button id="gBtn">Cần đạt bao nhiêu?</button>
+    </div>
+    <p class="msg ok" id="gOut"></p>
+  </section>
+</div>
+
+<script>
+(function(){
+  var KEY="gpa-assistant-v1";
+  var subjects=[], editId=null;
+  var $=function(id){return document.getElementById(id)};
+
+  function load(){
+    try{var raw=localStorage.getItem(KEY); if(raw){var d=JSON.parse(raw); if(Array.isArray(d)) subjects=d;}}catch(e){}
+  }
+  function persist(){try{localStorage.setItem(KEY,JSON.stringify(subjects));}catch(e){}}
+
+  function toGP(s){
+    if(s>=8.5)return 4; if(s>=8)return 3.5; if(s>=7)return 3; if(s>=6.5)return 2.5;
+    if(s>=5.5)return 2; if(s>=5)return 1.5; if(s>=4)return 1; return 0;
+  }
+  function rankOf(g){
+    if(g>=3.6)return "Xuất sắc"; if(g>=3.2)return "Giỏi"; if(g>=2.5)return "Khá";
+    if(g>=2.0)return "Trung bình"; return "Yếu";
+  }
+  function gpaOf(list){
+    var c=0,p=0; list.forEach(function(s){c+=s.credits;p+=s.gp*s.credits;});
+    return c?p/c:0;
+  }
+  function esc(t){var d=document.createElement("div");d.textContent=t;return d.innerHTML;}
+  function say(el,text,ok){el.textContent=text;el.className="msg"+(ok?" ok":"");}
+
+  function render(){
+    var tb=$("rows"); tb.innerHTML="";
+    subjects.forEach(function(s){
+      var tr=document.createElement("tr");
+      tr.innerHTML="<td>"+esc(s.name)+"</td><td class='num'>"+s.sem+"</td><td class='num'>"+s.credits+"</td>"+
+        "<td class='num'>"+(s.score==null?"–":s.score)+"</td><td class='num'>"+s.gp.toFixed(1)+"</td>"+
+        "<td class='num'><button class='link' data-e='"+s.id+"'>Sửa</button><button class='link danger' data-d='"+s.id+"'>Xóa</button></td>";
+      tb.appendChild(tr);
+    });
+    $("empty").style.display=subjects.length?"none":"block";
+    var g=gpaOf(subjects);
+    $("gpa").textContent=g.toFixed(2);
+    $("rank").textContent=subjects.length?rankOf(g):"Chưa có dữ liệu";
+    $("nSub").textContent=subjects.length;
+    $("nCred").textContent=subjects.reduce(function(a,s){return a+s.credits;},0);
+
+    var sems={}; subjects.forEach(function(s){(sems[s.sem]=sems[s.sem]||[]).push(s);});
+    var keys=Object.keys(sems).map(Number).sort(function(a,b){return a-b;});
+    $("semList").innerHTML=keys.length?keys.map(function(k){
+      var l=sems[k],gg=gpaOf(l);
+      return "<div class='sem'><span>Học kỳ "+k+" · "+l.length+" môn</span><b>"+gg.toFixed(2)+" – "+rankOf(gg)+"</b></div>";
+    }).join(""):"<div class='empty'>Thêm môn học để xem GPA từng kỳ.</div>";
+  }
+
+  function resetForm(){
+    editId=null; $("name").value=""; $("score").value=""; $("formTitle").textContent="Thêm môn học";
+    $("save").textContent="Thêm môn"; $("cancel").hidden=true; $("name").focus();
+  }
+
+  function updateMode(){
+    var m=$("mode").value;
+    $("scoreLabel").textContent=m==="10"?"Điểm (0–10)":"Điểm (0–4)";
+    $("score").max=m; $("score").step=m==="10"?"0.1":"0.5"; $("score").placeholder=m==="10"?"8.5":"3.5";
+  }
+
+  function save(){
+    var name=$("name").value.trim(), sem=parseInt($("sem").value,10),
+        cred=parseInt($("cred").value,10), mode=$("mode").value, raw=parseFloat($("score").value);
+    var max=mode==="10"?10:4;
+    if(!name) return say($("msg"),"Tên môn không được để trống.");
+    if(!(sem>=1&&sem<=20)) return say($("msg"),"Học kỳ cần là số từ 1 đến 20.");
+    if(!(cred>=1&&cred<=10)) return say($("msg"),"Số tín chỉ cần từ 1 đến 10.");
+    if(isNaN(raw)||raw<0||raw>max) return say($("msg"),"Điểm cần nằm trong khoảng 0 đến "+max+".");
+    var dup=subjects.some(function(s){return s.name.toLowerCase()===name.toLowerCase()&&s.sem===sem&&s.id!==editId;});
+    if(dup) return say($("msg"),"Môn này đã có trong học kỳ "+sem+".");
+    var item={name:name,sem:sem,credits:cred,score:mode==="10"?raw:null,gp:mode==="10"?toGP(raw):raw};
+    if(editId){
+      subjects=subjects.map(function(s){return s.id===editId?Object.assign({id:editId},item):s;});
+      say($("msg"),"Đã cập nhật môn học.",true);
+    }else{
+      item.id=Date.now()+Math.floor(Math.random()*1000); subjects.push(item);
+      say($("msg"),"Đã thêm môn học.",true);
+    }
+    persist(); render(); resetForm();
+  }
+
+  $("save").addEventListener("click",save);
+  $("cancel").addEventListener("click",function(){resetForm();say($("msg"),"");});
+  $("mode").addEventListener("change",updateMode);
+  ["name","sem","cred","score"].forEach(function(id){
+    $(id).addEventListener("keydown",function(e){if(e.key==="Enter")save();});
+  });
+
+  $("rows").addEventListener("click",function(e){
+    var d=e.target.getAttribute("data-d"), ed=e.target.getAttribute("data-e");
+    if(d){
+      var s=subjects.filter(function(x){return String(x.id)===d;})[0];
+      if(s&&confirm("Xóa môn “"+s.name+"”?")){
+        subjects=subjects.filter(function(x){return String(x.id)!==d;}); persist(); render();
+      }
+    }
+    if(ed){
+      var t=subjects.filter(function(x){return String(x.id)===ed;})[0];
+      if(!t)return;
+      editId=t.id; $("name").value=t.name; $("sem").value=t.sem; $("cred").value=t.credits;
+      if(t.score!=null){$("mode").value="10";updateMode();$("score").value=t.score;}
+      else{$("mode").value="4";updateMode();$("score").value=t.gp;}
+      $("formTitle").textContent="Sửa môn học"; $("save").textContent="Lưu thay đổi"; $("cancel").hidden=false;
+      $("name").focus(); window.scrollTo({top:0,behavior:"smooth"});
+    }
+  });
+
+  $("pBtn").addEventListener("click",function(){
+    var c=parseInt($("pCred").value,10), g=parseFloat($("pGrade").value);
+    if(!(c>=1)||isNaN(g)||g<0||g>4){$("pOut").className="msg";$("pOut").textContent="Nhập tín chỉ từ 1 và điểm từ 0 đến 4.";return;}
+    var tc=subjects.reduce(function(a,s){return a+s.credits;},0)+c;
+    var tp=subjects.reduce(function(a,s){return a+s.gp*s.credits;},0)+g*c;
+    $("pOut").className="msg ok"; $("pOut").textContent="GPA sau khi thêm môn này: "+(tp/tc).toFixed(2)+" ("+rankOf(tp/tc)+").";
+  });
+
+  $("gBtn").addEventListener("click",function(){
+    var t=parseFloat($("gTarget").value), c=parseInt($("gCred").value,10), o=$("gOut");
+    if(isNaN(t)||t<0||t>4||!(c>=1)){o.className="msg";o.textContent="Nhập GPA mục tiêu từ 0 đến 4 và số tín chỉ từ 1.";return;}
+    var tc=subjects.reduce(function(a,s){return a+s.credits;},0);
+    var tp=subjects.reduce(function(a,s){return a+s.gp*s.credits;},0);
+    var need=(t*(tc+c)-tp)/c;
+    if(need>4){o.className="msg";o.textContent="Với "+c+" tín chỉ, bạn không thể đạt GPA "+t.toFixed(2)+": dù được 4.0 hết thì GPA tối đa là "+((tp+4*c)/(tc+c)).toFixed(2)+".";}
+    else if(need<=0){o.className="msg ok";o.textContent="Bạn đã vượt mục tiêu này, kể cả khi các môn sắp tới có điểm thấp.";}
+    else{o.className="msg ok";o.textContent="Điểm trung bình các môn sắp tới cần đạt khoảng "+need.toFixed(2)+" (thang 4).";}
+  });
+
+  load(); updateMode(); render();
+})();
+</script>
+</body>
+</html>
