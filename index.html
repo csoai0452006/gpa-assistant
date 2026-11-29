@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GPA Assistant – Máy tính điểm GPA cho sinh viên</title>
+<meta name="description" content="Nhập điểm các môn học để tự tính GPA, xếp loại, GPA từng kỳ và điểm cần đạt cho mục tiêu.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap">
 <style>
@@ -12,117 +13,165 @@
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
   --bg:#eef1ec; --surface:#ffffff; --ink:#18241f; --muted:#5c6b64; --line:#d5dcd6;
-  --accent:#1f4fd8; --accent-ink:#ffffff; --good:#17794a; --bad:#b3261e; --hero:#18241f; --hero-ink:#f2f5f1;
+  --accent:#1f4fd8; --accent-ink:#ffffff; --good:#17794a; --bad:#b3261e; --hero:#18241f; --hero-ink:#f2f5f1; --bar:#dfe6e1;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#101614; --surface:#18211e; --ink:#e8eee9; --muted:#97a79e; --line:#2c3833;
-    --accent:#7d9bff; --accent-ink:#0c1230; --good:#58c98e; --bad:#ff8c84; --hero:#e8eee9; --hero-ink:#101614;
+    --accent:#7d9bff; --accent-ink:#0c1230; --good:#58c98e; --bad:#ff8c84; --hero:#e8eee9; --hero-ink:#101614; --bar:#26312c;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#101614; --surface:#18211e; --ink:#e8eee9; --muted:#97a79e; --line:#2c3833;
-  --accent:#7d9bff; --accent-ink:#0c1230; --good:#58c98e; --bad:#ff8c84; --hero:#e8eee9; --hero-ink:#101614;
+  --accent:#7d9bff; --accent-ink:#0c1230; --good:#58c98e; --bad:#ff8c84; --hero:#e8eee9; --hero-ink:#101614; --bar:#26312c;
   color-scheme:dark;
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
-.wrap{max-width:880px;margin:0 auto;padding:28px 18px 56px}
-h1{font-size:1.15rem;font-weight:700;margin:0 0 18px}
-h2{font-size:1rem;font-weight:700;margin:0 0 12px}
-.hero{background:var(--hero);color:var(--hero-ink);border-radius:18px;padding:26px 26px 22px;display:flex;flex-wrap:wrap;gap:18px 40px;align-items:flex-end;justify-content:space-between}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+.wrap{max-width:880px;margin:0 auto;padding:30px 18px 56px}
+h1{font-size:1.7rem;font-weight:800;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:1.05rem;font-weight:700;margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 22px;max-width:60ch}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.hero{background:var(--hero);color:var(--hero-ink);border-radius:18px;padding:26px 26px 22px}
+.hero-top{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:flex-end;justify-content:space-between}
 .gpa{font-size:clamp(3.6rem,14vw,6rem);font-weight:800;line-height:1;letter-spacing:-.03em}
 .hero small{display:block;opacity:.7;font-size:.85rem;margin-bottom:6px}
 .rank{font-size:1.25rem;font-weight:700}
 .stats{display:flex;gap:26px;flex-wrap:wrap}
 .stats div b{display:block;font-size:1.25rem}
 .stats div span{font-size:.82rem;opacity:.7}
+.hint-line{margin:16px 0 0;font-size:.92rem;opacity:.85}
 section{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:12px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;padding-left:34px;position:relative;font-size:.92rem}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+.steps b{display:block}
 .grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:12px;align-items:end}
 label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px}
 input,select,button{font:inherit;color:inherit}
 input,select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 button{cursor:pointer;border:1px solid var(--line);background:transparent;border-radius:9px;padding:10px 14px;font-weight:500}
 button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
 button.link{border:none;padding:4px 8px;color:var(--accent)}
 button.danger{color:var(--bad)}
+.actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
 .msg{min-height:1.4em;margin:10px 0 0;font-size:.88rem;color:var(--bad)}
 .msg.ok{color:var(--good)}
+.tip{color:var(--muted);font-size:.84rem;margin:10px 0 0}
 .table{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:520px}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:.92rem}
 th{font-weight:500;color:var(--muted);font-size:.82rem}
 td.num,th.num{text-align:right}
 .empty{color:var(--muted);padding:14px 0 4px}
-.sem{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.sem{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.92rem}
 .sem:last-child{border-bottom:none}
+.bar-row{display:grid;grid-template-columns:minmax(90px,170px) 1fr 44px;gap:10px;align-items:center;margin:8px 0;font-size:.88rem}
+.bar-row .track{height:12px;background:var(--bar);border-radius:6px;overflow:hidden}
+.bar-row .fill{height:100%;background:var(--accent);border-radius:6px}
+.bar-row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pred{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
-.tip{color:var(--muted);font-size:.82rem;margin:12px 0 0}
-@media (max-width:720px){.grid{grid-template-columns:1fr 1fr}.grid .wide{grid-column:1/-1}.pred{grid-template-columns:1fr 1fr}.pred button{grid-column:1/-1}}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+details:last-child{border-bottom:none}
+summary{cursor:pointer;font-weight:500}
+details p{margin:8px 0 0;color:var(--muted);font-size:.92rem}
+.scale{max-width:520px;min-width:0}
+footer{margin-top:28px;color:var(--muted);font-size:.84rem;text-align:center}
+@media (max-width:720px){
+  .grid{grid-template-columns:1fr 1fr}.grid .wide{grid-column:1/-1}
+  .pred{grid-template-columns:1fr 1fr}.pred button{grid-column:1/-1}
+  .steps{grid-template-columns:1fr}
+  .bar-row{grid-template-columns:90px 1fr 40px}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>GPA Assistant</h1>
+  <p class="lead">Nhập điểm các môn đã học, trang sẽ tự tính GPA, xếp loại học lực và cho bạn biết cần đạt bao nhiêu điểm ở kỳ sau để đạt mục tiêu.</p>
 
   <div class="hero" role="status" aria-live="polite">
-    <div>
-      <small>GPA tích lũy (thang 4)</small>
-      <div class="gpa" id="gpa">0.00</div>
+    <div class="hero-top">
+      <div>
+        <small>GPA tích lũy (thang 4)</small>
+        <div class="gpa" id="gpa">0.00</div>
+      </div>
+      <div>
+        <small>Xếp loại</small>
+        <div class="rank" id="rank">Chưa có dữ liệu</div>
+      </div>
+      <div class="stats">
+        <div><b id="nSub">0</b><span>môn học</span></div>
+        <div><b id="nCred">0</b><span>tín chỉ</span></div>
+      </div>
     </div>
-    <div>
-      <small>Xếp loại</small>
-      <div class="rank" id="rank">Chưa có dữ liệu</div>
-    </div>
-    <div class="stats">
-      <div><b id="nSub">0</b><span>môn học</span></div>
-      <div><b id="nCred">0</b><span>tín chỉ</span></div>
-    </div>
+    <p class="hint-line" id="heroHint">Bắt đầu bằng cách thêm môn học đầu tiên ở khung bên dưới, hoặc bấm “Dùng dữ liệu mẫu” để xem thử.</p>
   </div>
 
   <section>
+    <h2>Cách dùng</h2>
+    <ol class="steps">
+      <li><b>Thêm môn học</b>Nhập tên môn, học kỳ, số tín chỉ và điểm rồi bấm “Thêm môn”.</li>
+      <li><b>Xem kết quả</b>GPA, xếp loại và biểu đồ điểm cập nhật ngay sau mỗi môn bạn thêm.</li>
+      <li><b>Đặt mục tiêu</b>Dùng phần “Mục tiêu GPA” để biết kỳ sau cần đạt bao nhiêu điểm.</li>
+    </ol>
+  </section>
+
+  <section>
     <h2 id="formTitle">Thêm môn học</h2>
+    <p class="sub">Dữ liệu được lưu ngay trên trình duyệt của bạn, lần sau mở lại vẫn còn.</p>
     <div class="grid">
       <div class="wide"><label for="name">Tên môn</label><input id="name" placeholder="Ví dụ: Kinh tế vi mô" autocomplete="off"></div>
       <div><label for="sem">Học kỳ</label><input id="sem" type="number" min="1" max="20" value="1"></div>
-      <div><label for="cred">Tín chỉ</label><input id="cred" type="number" min="1" max="10" value="3"></div>
+      <div><label for="cred">Số tín chỉ</label><input id="cred" type="number" min="1" max="10" value="3"></div>
       <div><label for="mode">Nhập điểm theo</label>
         <select id="mode"><option value="10">Thang 10</option><option value="4">Thang 4</option></select></div>
       <div><label for="score" id="scoreLabel">Điểm (0–10)</label><input id="score" type="number" step="0.1" min="0" max="10" placeholder="8.5"></div>
     </div>
-    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+    <div class="actions">
       <button class="primary" id="save">Thêm môn</button>
       <button id="cancel" hidden>Hủy sửa</button>
+      <button id="sample">Dùng dữ liệu mẫu</button>
+      <button class="danger" id="clearAll">Xóa tất cả</button>
     </div>
     <p class="msg" id="msg"></p>
-    <p class="tip">Thang 10 được quy đổi: từ 8.5 là 4.0 · từ 8.0 là 3.5 · từ 7.0 là 3.0 · từ 6.5 là 2.5 · từ 5.5 là 2.0 · từ 5.0 là 1.5 · từ 4.0 là 1.0. Mỗi trường có thể quy đổi khác nhau, hãy đối chiếu với quy chế của bạn.</p>
+    <p class="tip">Chọn “Thang 10” nếu bạn có điểm số như 8.5, trang sẽ tự quy đổi sang thang 4. Chọn “Thang 4” nếu bạn đã biết điểm thang 4.</p>
   </section>
 
   <section>
     <h2>Danh sách môn học</h2>
     <div class="table">
       <table>
-        <thead><tr><th>Môn</th><th class="num">Kỳ</th><th class="num">Tín chỉ</th><th class="num">Điểm 10</th><th class="num">Điểm 4</th><th></th></tr></thead>
+        <thead><tr><th>Môn</th><th class="num">Kỳ</th><th class="num">Tín chỉ</th><th class="num">Điểm 10</th><th class="num">Điểm chữ</th><th class="num">Điểm 4</th><th></th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
-    <div class="empty" id="empty">Chưa có môn nào. Nhập môn đầu tiên ở khung phía trên.</div>
+    <div class="empty" id="empty">Chưa có môn nào. Nhập môn đầu tiên ở khung phía trên, hoặc bấm “Dùng dữ liệu mẫu”.</div>
+  </section>
+
+  <section>
+    <h2>Biểu đồ điểm các môn</h2>
+    <p class="sub">Thanh càng dài thì điểm thang 4 càng cao (đầy thanh là 4.0).</p>
+    <div id="chart"><div class="empty">Biểu đồ sẽ hiện khi bạn thêm môn học.</div></div>
   </section>
 
   <section>
     <h2>GPA theo từng học kỳ</h2>
+    <p class="sub">So sánh kết quả giữa các kỳ để thấy mình tiến bộ hay cần cải thiện.</p>
     <div id="semList"><div class="empty">Thêm môn học để xem GPA từng kỳ.</div></div>
   </section>
 
   <section>
     <h2>Dự đoán: nếu học thêm một môn</h2>
+    <p class="sub">Nhập số tín chỉ và điểm dự kiến của một môn mới để xem GPA tích lũy thay đổi thế nào.</p>
     <div class="pred">
-      <div><label for="pCred">Tín chỉ</label><input id="pCred" type="number" min="1" max="10" value="3"></div>
+      <div><label for="pCred">Số tín chỉ</label><input id="pCred" type="number" min="1" max="10" value="3"></div>
       <div><label for="pGrade">Điểm thang 4 dự kiến</label><input id="pGrade" type="number" step="0.5" min="0" max="4" value="4"></div>
       <button id="pBtn">Tính GPA mới</button>
     </div>
@@ -131,13 +180,49 @@ td.num,th.num{text-align:right}
 
   <section>
     <h2>Mục tiêu GPA</h2>
+    <p class="sub">Bạn muốn đạt GPA bao nhiêu và còn bao nhiêu tín chỉ sắp học? Trang sẽ tính điểm trung bình (thang 4) bạn cần đạt ở các môn đó.</p>
     <div class="pred">
       <div><label for="gTarget">GPA mục tiêu</label><input id="gTarget" type="number" step="0.05" min="0" max="4" value="3.2"></div>
-      <div><label for="gCred">Tín chỉ sắp học</label><input id="gCred" type="number" min="1" max="60" value="15"></div>
+      <div><label for="gCred">Số tín chỉ sắp học</label><input id="gCred" type="number" min="1" max="60" value="15"></div>
       <button id="gBtn">Cần đạt bao nhiêu?</button>
     </div>
     <p class="msg ok" id="gOut"></p>
   </section>
+
+  <section>
+    <h2>Bảng quy đổi điểm</h2>
+    <p class="sub">Đây là bảng quy đổi phổ biến. Mỗi trường có thể khác nhau, hãy đối chiếu với quy chế của trường bạn.</p>
+    <div class="table">
+      <table class="scale">
+        <thead><tr><th>Thang 10</th><th>Điểm chữ</th><th>Thang 4</th></tr></thead>
+        <tbody>
+          <tr><td>8.5 – 10</td><td>A</td><td>4.0</td></tr>
+          <tr><td>8.0 – 8.4</td><td>B+</td><td>3.5</td></tr>
+          <tr><td>7.0 – 7.9</td><td>B</td><td>3.0</td></tr>
+          <tr><td>6.5 – 6.9</td><td>C+</td><td>2.5</td></tr>
+          <tr><td>5.5 – 6.4</td><td>C</td><td>2.0</td></tr>
+          <tr><td>5.0 – 5.4</td><td>D+</td><td>1.5</td></tr>
+          <tr><td>4.0 – 4.9</td><td>D</td><td>1.0</td></tr>
+          <tr><td>Dưới 4.0</td><td>F</td><td>0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tip">Xếp loại theo GPA thang 4: từ 3.6 là Xuất sắc · từ 3.2 là Giỏi · từ 2.5 là Khá · từ 2.0 là Trung bình · dưới 2.0 là Yếu.</p>
+  </section>
+
+  <section>
+    <h2>Câu hỏi thường gặp</h2>
+    <details><summary>GPA được tính như thế nào?</summary>
+      <p>GPA bằng tổng của (điểm thang 4 × số tín chỉ) của từng môn, chia cho tổng số tín chỉ. Môn nhiều tín chỉ có ảnh hưởng lớn hơn đến GPA.</p></details>
+    <details><summary>Dữ liệu của tôi được lưu ở đâu?</summary>
+      <p>Dữ liệu chỉ lưu trong trình duyệt trên thiết bị của bạn, không gửi đi đâu và người khác không xem được. Nếu bạn xóa dữ liệu trình duyệt hoặc đổi thiết bị, dữ liệu sẽ không còn.</p></details>
+    <details><summary>Kết quả có chính xác với trường tôi không?</summary>
+      <p>Trang dùng bảng quy đổi phổ biến để tham khảo. Điểm chính thức luôn theo quy chế và hệ thống của nhà trường.</p></details>
+    <details><summary>Tôi nhập nhầm môn học thì sao?</summary>
+      <p>Bấm “Sửa” ở cuối dòng môn đó trong danh sách để chỉnh lại, hoặc “Xóa” để bỏ môn đó.</p></details>
+  </section>
+
+  <footer>Sản phẩm của [Tên của bạn] · Làm bằng HTML, CSS và JavaScript</footer>
 </div>
 
 <script>
@@ -155,6 +240,10 @@ td.num,th.num{text-align:right}
     if(s>=8.5)return 4; if(s>=8)return 3.5; if(s>=7)return 3; if(s>=6.5)return 2.5;
     if(s>=5.5)return 2; if(s>=5)return 1.5; if(s>=4)return 1; return 0;
   }
+  function letterOf(g){
+    if(g>=3.75)return "A"; if(g>=3.25)return "B+"; if(g>=2.75)return "B"; if(g>=2.25)return "C+";
+    if(g>=1.75)return "C"; if(g>=1.25)return "D+"; if(g>=0.75)return "D"; return "F";
+  }
   function rankOf(g){
     if(g>=3.6)return "Xuất sắc"; if(g>=3.2)return "Giỏi"; if(g>=2.5)return "Khá";
     if(g>=2.0)return "Trung bình"; return "Yếu";
@@ -166,12 +255,21 @@ td.num,th.num{text-align:right}
   function esc(t){var d=document.createElement("div");d.textContent=t;return d.innerHTML;}
   function say(el,text,ok){el.textContent=text;el.className="msg"+(ok?" ok":"");}
 
+  function heroHint(g){
+    if(!subjects.length) return "Bắt đầu bằng cách thêm môn học đầu tiên ở khung bên dưới, hoặc bấm “Dùng dữ liệu mẫu” để xem thử.";
+    var steps=[[2.0,"Trung bình"],[2.5,"Khá"],[3.2,"Giỏi"],[3.6,"Xuất sắc"]];
+    for(var i=0;i<steps.length;i++){
+      if(g<steps[i][0]) return "Bạn còn thiếu "+(steps[i][0]-g).toFixed(2)+" GPA để lên loại "+steps[i][1]+".";
+    }
+    return "Bạn đang ở mức cao nhất. Hãy giữ phong độ này!";
+  }
+
   function render(){
     var tb=$("rows"); tb.innerHTML="";
     subjects.forEach(function(s){
       var tr=document.createElement("tr");
       tr.innerHTML="<td>"+esc(s.name)+"</td><td class='num'>"+s.sem+"</td><td class='num'>"+s.credits+"</td>"+
-        "<td class='num'>"+(s.score==null?"–":s.score)+"</td><td class='num'>"+s.gp.toFixed(1)+"</td>"+
+        "<td class='num'>"+(s.score==null?"–":s.score)+"</td><td class='num'>"+letterOf(s.gp)+"</td><td class='num'>"+s.gp.toFixed(1)+"</td>"+
         "<td class='num'><button class='link' data-e='"+s.id+"'>Sửa</button><button class='link danger' data-d='"+s.id+"'>Xóa</button></td>";
       tb.appendChild(tr);
     });
@@ -181,6 +279,12 @@ td.num,th.num{text-align:right}
     $("rank").textContent=subjects.length?rankOf(g):"Chưa có dữ liệu";
     $("nSub").textContent=subjects.length;
     $("nCred").textContent=subjects.reduce(function(a,s){return a+s.credits;},0);
+    $("heroHint").textContent=heroHint(g);
+
+    $("chart").innerHTML=subjects.length?subjects.map(function(s){
+      return "<div class='bar-row'><span class='nm' title='"+esc(s.name)+"'>"+esc(s.name)+"</span>"+
+        "<div class='track'><div class='fill' style='width:"+(s.gp/4*100)+"%'></div></div><b>"+s.gp.toFixed(1)+"</b></div>";
+    }).join(""):"<div class='empty'>Biểu đồ sẽ hiện khi bạn thêm môn học.</div>";
 
     var sems={}; subjects.forEach(function(s){(sems[s.sem]=sems[s.sem]||[]).push(s);});
     var keys=Object.keys(sems).map(Number).sort(function(a,b){return a-b;});
@@ -229,6 +333,22 @@ td.num,th.num{text-align:right}
     $(id).addEventListener("keydown",function(e){if(e.key==="Enter")save();});
   });
 
+  $("sample").addEventListener("click",function(){
+    if(subjects.length&&!confirm("Dữ liệu mẫu sẽ thay thế danh sách hiện tại. Tiếp tục?")) return;
+    var base=Date.now();
+    var demo=[["Kinh tế vi mô",1,3,8.0],["Marketing căn bản",1,3,9.0],["Toán cao cấp",1,2,7.0],
+              ["Kinh tế vĩ mô",2,3,6.5],["Nguyên lý kế toán",2,3,8.5],["Tiếng Anh chuyên ngành",2,2,9.0]];
+    subjects=demo.map(function(d,i){return {id:base+i,name:d[0],sem:d[1],credits:d[2],score:d[3],gp:toGP(d[3])};});
+    persist(); render(); say($("msg"),"Đã nạp dữ liệu mẫu. Bạn có thể sửa hoặc xóa từng môn, hoặc bấm “Xóa tất cả” để bắt đầu lại.",true);
+  });
+
+  $("clearAll").addEventListener("click",function(){
+    if(!subjects.length){say($("msg"),"Danh sách đang trống.");return;}
+    if(confirm("Xóa toàn bộ "+subjects.length+" môn học? Thao tác này không hoàn tác được.")){
+      subjects=[]; persist(); render(); resetForm(); say($("msg"),"Đã xóa tất cả môn học.",true);
+    }
+  });
+
   $("rows").addEventListener("click",function(e){
     var d=e.target.getAttribute("data-d"), ed=e.target.getAttribute("data-e");
     if(d){
@@ -244,13 +364,13 @@ td.num,th.num{text-align:right}
       if(t.score!=null){$("mode").value="10";updateMode();$("score").value=t.score;}
       else{$("mode").value="4";updateMode();$("score").value=t.gp;}
       $("formTitle").textContent="Sửa môn học"; $("save").textContent="Lưu thay đổi"; $("cancel").hidden=false;
-      $("name").focus(); window.scrollTo({top:0,behavior:"smooth"});
+      $("name").focus(); window.scrollTo({top:$("formTitle").offsetTop-20,behavior:"smooth"});
     }
   });
 
   $("pBtn").addEventListener("click",function(){
     var c=parseInt($("pCred").value,10), g=parseFloat($("pGrade").value);
-    if(!(c>=1)||isNaN(g)||g<0||g>4){$("pOut").className="msg";$("pOut").textContent="Nhập tín chỉ từ 1 và điểm từ 0 đến 4.";return;}
+    if(!(c>=1)||isNaN(g)||g<0||g>4){$("pOut").className="msg";$("pOut").textContent="Nhập số tín chỉ từ 1 và điểm từ 0 đến 4.";return;}
     var tc=subjects.reduce(function(a,s){return a+s.credits;},0)+c;
     var tp=subjects.reduce(function(a,s){return a+s.gp*s.credits;},0)+g*c;
     $("pOut").className="msg ok"; $("pOut").textContent="GPA sau khi thêm môn này: "+(tp/tc).toFixed(2)+" ("+rankOf(tp/tc)+").";
@@ -264,7 +384,7 @@ td.num,th.num{text-align:right}
     var need=(t*(tc+c)-tp)/c;
     if(need>4){o.className="msg";o.textContent="Với "+c+" tín chỉ, bạn không thể đạt GPA "+t.toFixed(2)+": dù được 4.0 hết thì GPA tối đa là "+((tp+4*c)/(tc+c)).toFixed(2)+".";}
     else if(need<=0){o.className="msg ok";o.textContent="Bạn đã vượt mục tiêu này, kể cả khi các môn sắp tới có điểm thấp.";}
-    else{o.className="msg ok";o.textContent="Điểm trung bình các môn sắp tới cần đạt khoảng "+need.toFixed(2)+" (thang 4).";}
+    else{o.className="msg ok";o.textContent="Điểm trung bình các môn sắp tới cần đạt khoảng "+need.toFixed(2)+" (thang 4), tương đương điểm chữ "+letterOf(need)+".";}
   });
 
   load(); updateMode(); render();
